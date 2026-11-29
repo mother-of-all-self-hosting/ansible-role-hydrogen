@@ -141,6 +141,9 @@
     mode: "0644"
   register: hydrogen_systemd_service_result
 
+- name: Determine whether Hydrogen container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Hydrogen needs a restart
   ansible.builtin.set_fact:
     hydrogen_restart_necessary: >-
@@ -154,4 +157,5 @@
         or hydrogen_network_creation_result_ansible_module.changed | default(false)
         or hydrogen_network_creation_result_command.changed | default(false)
         or hydrogen_systemd_service_result.changed | default(false)
+        or hydrogen_container_stale | bool
       }}
